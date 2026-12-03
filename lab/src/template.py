@@ -133,12 +133,42 @@ def run_direct_vs_catalog_drill(warehouse_dir: Optional[Path] = None) -> Dict[st
         - catalog_count_after_write: int
         - catalog_snapshot_advanced: bool
     """
-    _ = warehouse_dir
+    base_dir = Path(warehouse_dir) if warehouse_dir else Path(tempfile.mkdtemp(prefix="lab19_m2_"))
+    table_name = "logix.policy_chunks"
+    catalog = LocalIcebergCatalog(base_dir)
+    table = catalog.create_table(table_name, format_version=2)
+    snap_before, _ = table.append_rows(_load_chunks("logix_corpus_v1.json"))
+
+    # Direct path: reads one metadata file, has no catalog to commit through.
+    direct_reader = DirectPathTableReader(table.metadata_path)
+    direct_rows = direct_reader.read_rows()
+    direct_write_blocked = False
+    try:
+        direct_reader.write_rows([{"chunk_id": "X", "text": "fail"}])
+    except PermissionError:
+        direct_write_blocked = True
+
+    # Catalog path: the commit goes through compare-and-swap and creates a new snapshot.
+    cat_table = catalog.load_table(table_name)
+    extra_text = "Bo sung quy trinh LogiX-VN: Don COD hoan tra phai doi soat lai trong ngay."
+    extra_chunk = {
+        "doc_id": "POL-EXTRA-04",
+        "doc_version": 1,
+        "team": "dispatch",
+        "depot_id": "HN-CG",
+        "region": "HN-NORTH",
+        "chunk_id": "CHUNK-EXTRA-04A",
+        "text": extra_text,
+        "chunk_hash": compute_chunk_hash(extra_text),
+    }
+    snap_after, _ = cat_table.append_rows([extra_chunk])
+    after_rows = cat_table.read_rows()
+
     return {
-        "direct_read_count": 0,
-        "direct_write_blocked": False,
-        "catalog_count_after_write": 0,
-        "catalog_snapshot_advanced": False,
+        "direct_read_count": len(direct_rows),
+        "direct_write_blocked": direct_write_blocked,
+        "catalog_count_after_write": len(after_rows),
+        "catalog_snapshot_advanced": snap_after > snap_before,
     }
 
 
