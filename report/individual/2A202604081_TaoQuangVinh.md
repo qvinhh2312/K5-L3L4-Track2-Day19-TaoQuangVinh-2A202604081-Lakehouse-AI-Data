@@ -4,12 +4,12 @@
 
 ## 1. Thông tin
 
-- Họ và tên:
-- MSSV:
-- Lớp:
-- Repo bài nộp:
-- Commit được nộp:
-- Python, hệ điều hành và phiên bản dependency thực tế:
+- Họ và tên: Tào Quang Vinh
+- MSSV: 2A202604081
+- Lớp: L3B
+- Repo bài nộp: https://github.com/qvinhh2312/K5-L3L4-Track2-Day19-TaoQuangVinh-2A202604081-Lakehouse-AI-Data.git
+- Commit được nộp: `bf524a7` (commit code hoàn thành CP5; log và báo cáo nằm ở commit sau đó)
+- Python, hệ điều hành và phiên bản dependency thực tế: Python 3.12.5; Windows 11 (10.0.26200); numpy 2.0.2; pytest 8.4.2
 
 ## 2. Tóm tắt cách làm
 
